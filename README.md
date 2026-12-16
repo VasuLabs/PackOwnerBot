@@ -1,222 +1,64 @@
 # PackOwnerBot
 
-A **minimal, protocol-level Telegram tool** to extract **internal sticker pack IDs** using Telegram’s MTProto layer.
+A small Telegram bot that reads a sticker and shows who created its pack. It is written in Rust on [ferogram](https://github.com/ankit-chaubey/ferogram) 0.6.9 and talks to Telegram over MTProto.
 
----
+Live instance: [@PackOwnerBot](https://t.me/PackOwnerBot)
 
-## ✨ Overview
+## What it shows
 
-**PackOwnerBot** inspects Telegram sticker packs and reveals their **internal ID** — a value **not exposed** by the standard Telegram Bot API.
+Each sticker set has a 64-bit ID that the Bot API does not expose. The bot splits it as follows:
 
-This project is intentionally:
+| Field | Bits |
+| --- | --- |
+| Creator ID | upper 32 |
+| Increment set ID | lower 24 |
 
-* 🔍 **Internal-focused** (metadata & protocol internals)
-* 🧼 **Minimal & clean** (no UI clutter)
-* ⚙️ **Tooling-oriented** (research & inspection)
+If bits 24 to 31 are not zero, the increment ID is reported as `Unavailable`.
 
----
+## Install
 
-## 🚀 Live Bot Instance
-
-A public running instance of this project is available on Telegram:
-
-* **Username:** [@PackOwnerBot](https://t.me/PackOwnerBot)
-* **Link:** [https://t.me/PackOwnerBot](https://t.me/PackOwnerBot)
-
-You can directly interact with the bot by sending a sticker.
-
----
-
-## 🧩 Supported Clients
-
-This repository supports **both major MTProto clients**, organized by directory:
-
-```
-telethon/
-pyrogram/
-```
-
-Each implementation is standalone and functionally equivalent.
-
----
-
-## 🔹 Telethon
-
-* Raw MTProto access
-* Uses `messages.getStickerSet`
-* Reads packed `StickerSet.id`
-* Ideal for low-level inspection & research
-
----
-
-## 🔹 Pyrogram
-
-* MTProto-based client
-* Cleaner abstraction for some workflows
-* Same internal ID decoding logic
-* Suitable for hybrid Bot API + MTProto setups
-
----
-
-## 🔐 MTProto & Bot API (Hybrid Model)
-
-This project can operate in a **two-layer architecture**:
-
-```
-Telegram Bot API
-↓
-MTProto (Telethon / Pyrogram)
-```
-
-* Bot API → receives updates & commands
-* MTProto → fetches internal sticker metadata
-
-This hybrid approach enables access to data **impossible** to obtain via Bot API alone.
-
----
-
-## 🧠 What the Bot Extracts
-
-From a single sticker pack:
-
-```
-StickerSet.id  (64-bit integer)
-```
-
-Which internally contains:
-
-```
-[ creator_id (32 bits) ][ internal_id (32 bits) ]
-```
-
-### 🎯 Primary Focus
-
-```
-internal_id
-```
-
-The creator ID is shown only as **derived metadata**.
-
----
-
-## 📤 Example Output
-
-```
-Sticker Pack Info
-
-Creator ID : 93602376
-Internal ID: 2
-```
-
----
-
-## ⚙️ How It Works
-
-The packed ID is decoded using simple bit operations:
-
-```python
-creator_id  = sid >> 32
-internal_id = sid & 0xFFFFFFFF
-```
-
----
-
-## 📁 Directory Structure
-
-```
-PackOwnerBot/
-├── telethon/
-│   └── bot.py
-├── pyrogram/
-│   └── bot.py
-└── README.md
-```
-
----
-
-## 📦 Requirements
-
-* Python **3.9+**
-* One of the following:
-
-  * Telethon
-  * Pyrogram (+ tgcrypto)
-
-Install dependencies:
+Download the archive for your platform from the Releases page, or build from source with Rust 1.88 or newer:
 
 ```bash
-pip install telethon
-# or
-pip install pyrogram tgcrypto
+cargo build --release
 ```
 
----
+| Platform | Archive suffix |
+| --- | --- |
+| Linux x86_64 | `x86_64-unknown-linux-musl` |
+| Linux arm64 | `aarch64-unknown-linux-musl` |
+| Linux armv7 | `armv7-unknown-linux-musleabihf` |
+| Android arm64 (Termux) | `aarch64-linux-android` |
+| macOS Intel | `x86_64-apple-darwin` |
+| macOS Apple silicon | `aarch64-apple-darwin` |
+| Windows x86_64 | `x86_64-pc-windows-msvc` |
+| Windows arm64 | `aarch64-pc-windows-msvc` |
 
-## 🔧 Configuration
+## Configure
 
-Set your credentials inside the script:
+Get `API_ID` and `API_HASH` from [my.telegram.org](https://my.telegram.org) and a bot token from [@BotFather](https://t.me/BotFather).
 
-```python
-API_ID = 12345678
-API_HASH = "YOUR_API_HASH"
-BOT_TOKEN = "YOUR_BOT_TOKEN"
-```
+| Variable | Required | Default |
+| --- | --- | --- |
+| `API_ID` | yes | |
+| `API_HASH` | yes | |
+| `BOT_TOKEN` | yes | |
+| `SESSION_PATH` | no | `packownerbot.session` |
+| `RUST_LOG` | no | `packownerbot=info,ferogram=warn` |
 
-Get API credentials from:
-
-```
-https://my.telegram.org
-```
-
----
-
-## ▶️ Run
+## Run
 
 ```bash
-python bot.py
+export API_ID=12345 API_HASH=your_hash BOT_TOKEN=123:token
+./packownerbot
 ```
 
----
+The session file holds the login, so keep it private. Delete it if you switch to a different bot token.
 
-## ⚠️ Limitations
+## Release
 
-* Requires MTProto access
-* Cannot be implemented using Bot API alone
-* Some sticker packs may belong to:
+Push a tag such as `v1.0.0`. GitHub Actions builds every platform and attaches the archives and `SHA256SUMS` to a release.
 
-  * Official Telegram accounts
-  * Deleted users
+## License
 
----
-
-## 👤 Author
-
-### **Ankit Chaubey**
-
-* GitHub: [@ankit-chaubey](https://github.com/ankit-chaubey)
-* Telegram: [@ankify](https://t.me/ankify)
-* Email: [Write Me](mailto:m.ankitchaubey@gmail.com)
-
-> Independent developer focused on **Telegram internals**, **MTProto research**, and building **clean, minimal tooling** for real-world use.
-
----
-
-## 🔗 Source
-
-```
-https://github.com/ankit-chaubey/PackOwnerBot
-```
-
----
-
-## 📜 License
-
-This project is released under the **MIT License**.
-
-You are free to use, modify, and distribute this software with attribution.
-
-⭐ **If you found this tiny piece of information useful, please consider forking the repository and giving it a star.**
-
-Thank you for your support!
-
----
+MIT

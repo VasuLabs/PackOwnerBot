@@ -1,0 +1,31 @@
+[package]
+name = "packownerbot"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Telegram bot that shows the creator ID and increment ID of a sticker pack"
+license = "MIT"
+authors = ["Ankit Chaubey <ankitchaubey.dev@gmail.com>"]
+repository = "https://github.com/ankit-chaubey/PackOwnerBot"
+readme = "README.md"
+publish = false
+
+[dependencies]
+anyhow = "1"
+ferogram = { version = "=0.6.9", features = ["parsers"] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
