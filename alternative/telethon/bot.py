@@ -79,7 +79,6 @@ client.run_until_disconnected()
 
 """
 🧑🏻‍💻 Ankit Chaubey
-📩 Email: m.ankitchaubey@gmail.com
 🌐 GitHub: https://github.com/ankit-chaubey
 📬 Telegram:
    • Support: @ankify
