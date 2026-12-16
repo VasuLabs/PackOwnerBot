@@ -20,7 +20,7 @@ async def start_help_handler(event):
         "Send any **sticker** and I’ll tell you\n"
         "who created that sticker pack.\n\n"
         "🔗 **Source Code**:\n"
-        "https://github.com/ankit-chaubey/PackOwnerBot"
+        "https://github.com/VasuLabs/PackOwnerBot"
     )
 
 

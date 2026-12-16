@@ -1,222 +1,80 @@
-# PackOwnerBot
+# Python alternatives
 
-A **minimal, protocol-level Telegram tool** to extract **internal sticker pack IDs** using Telegram’s MTProto layer.
+Telethon and Pyrogram versions of PackOwnerBot. They do the same job as the Rust bot in the main repository: reply to a sticker with the creator ID and increment set ID of its pack. Use these if you would rather run a small Python script than a binary.
 
----
+Live instance: [@PackOwnerBot](https://t.me/PackOwnerBot). If it does not reply, the host has switched it off on their side. Run your own copy as described below.
 
-## ✨ Overview
+## How the ID is read
 
-**PackOwnerBot** inspects Telegram sticker packs and reveals their **internal ID** — a value **not exposed** by the standard Telegram Bot API.
+The bot looks up the sticker's pack with `messages.getStickerSet` over MTProto. The returned `StickerSet.id` is a 64-bit value that the Bot API does not expose:
 
-This project is intentionally:
-
-* 🔍 **Internal-focused** (metadata & protocol internals)
-* 🧼 **Minimal & clean** (no UI clutter)
-* ⚙️ **Tooling-oriented** (research & inspection)
-
----
-
-## 🚀 Live Bot Instance
-
-A public running instance of this project is available on Telegram:
-
-* **Username:** [@PackOwnerBot](https://t.me/PackOwnerBot)
-* **Link:** [https://t.me/PackOwnerBot](https://t.me/PackOwnerBot)
-
-You can directly interact with the bot by sending a sticker.
-
----
-
-## 🧩 Supported Clients
-
-This repository supports **both major MTProto clients**, organized by directory:
-
-```
-telethon/
-pyrogram/
+```python
+creator_id = sid >> 32
+increment_id = sid & 0xFFFFFFFF if not (sid >> 24) & 0xFF else None
 ```
 
-Each implementation is standalone and functionally equivalent.
+The upper 32 bits are the creator's user ID. The lower 24 bits are the increment set ID. If bits 24 to 31 are set, the increment ID is reported as unavailable.
 
----
+The bot token only authenticates the bot. Both scripts talk to Telegram over MTProto directly, so you do not need a separate Bot API setup.
 
-## 🔹 Telethon
-
-* Raw MTProto access
-* Uses `messages.getStickerSet`
-* Reads packed `StickerSet.id`
-* Ideal for low-level inspection & research
-
----
-
-## 🔹 Pyrogram
-
-* MTProto-based client
-* Cleaner abstraction for some workflows
-* Same internal ID decoding logic
-* Suitable for hybrid Bot API + MTProto setups
-
----
-
-## 🔐 MTProto & Bot API (Hybrid Model)
-
-This project can operate in a **two-layer architecture**:
+## Layout
 
 ```
-Telegram Bot API
-↓
-MTProto (Telethon / Pyrogram)
+alternative/
+  telethon/bot.py
+  pyrogram/bot.py
 ```
 
-* Bot API → receives updates & commands
-* MTProto → fetches internal sticker metadata
+Each script is standalone. Pick one.
 
-This hybrid approach enables access to data **impossible** to obtain via Bot API alone.
+## Run
 
----
+You need an `API_ID` and `API_HASH` from [my.telegram.org](https://my.telegram.org) and a bot token from [@BotFather](https://t.me/BotFather). Python 3.9 or newer is required.
 
-## 🧠 What the Bot Extracts
+Telethon:
 
-From a single sticker pack:
-
-```
-StickerSet.id  (64-bit integer)
+```bash
+pip install telethon
 ```
 
-Which internally contains:
+Pyrogram:
 
-```
-[ creator_id (32 bits) ][ internal_id (32 bits) ]
-```
-
-### 🎯 Primary Focus
-
-```
-internal_id
+```bash
+pip install pyrogram tgcrypto
 ```
 
-The creator ID is shown only as **derived metadata**.
+Open the script you chose, fill in the three values near the top, then start it:
 
----
+```python
+API_ID = 12345678
+API_HASH = "your_api_hash"
+BOT_TOKEN = "123456:your_bot_token"
+```
 
-## 📤 Example Output
+```bash
+python telethon/bot.py
+# or
+python pyrogram/bot.py
+```
+
+Send your bot a sticker to test it. Example reply:
 
 ```
 Sticker Pack Info
 
-Creator ID : 93602376
-Internal ID: 2
+Creator ID: 93602376
+Increment set ID: 2
 ```
 
----
+The first run creates a local session file next to the script. It holds the bot's login, so keep it private and do not commit it. Delete it if you change the bot token.
 
-## ⚙️ How It Works
+## Notes
 
-The packed ID is decoded using simple bit operations:
+- The creator ID can belong to an official Telegram account or a deleted user.
+- Stickers that are not part of a pack have no pack ID to read.
+- The Pyrogram script uses slightly different reply wording than the Telethon and Rust versions.
+- The Rust bot in the main repository ships as prebuilt binaries on the [releases page](https://github.com/VasuLabs/PackOwnerBot/releases/latest) and handles errors and shutdown more carefully, so prefer it for anything long-running.
 
-```python
-creator_id  = sid >> 32
-internal_id = sid & 0xFFFFFFFF
-```
+Need help? Message [@ankify](https://t.me/ankify) on Telegram.
 
----
-
-## 📁 Directory Structure
-
-```
-PackOwnerBot/
-├── telethon/
-│   └── bot.py
-├── pyrogram/
-│   └── bot.py
-└── README.md
-```
-
----
-
-## 📦 Requirements
-
-* Python **3.9+**
-* One of the following:
-
-  * Telethon
-  * Pyrogram (+ tgcrypto)
-
-Install dependencies:
-
-```bash
-pip install telethon
-# or
-pip install pyrogram tgcrypto
-```
-
----
-
-## 🔧 Configuration
-
-Set your credentials inside the script:
-
-```python
-API_ID = 12345678
-API_HASH = "YOUR_API_HASH"
-BOT_TOKEN = "YOUR_BOT_TOKEN"
-```
-
-Get API credentials from:
-
-```
-https://my.telegram.org
-```
-
----
-
-## ▶️ Run
-
-```bash
-python bot.py
-```
-
----
-
-## ⚠️ Limitations
-
-* Requires MTProto access
-* Cannot be implemented using Bot API alone
-* Some sticker packs may belong to:
-
-  * Official Telegram accounts
-  * Deleted users
-
----
-
-## 👤 Author
-
-### **Ankit Chaubey**
-
-* GitHub: [@ankit-chaubey](https://github.com/ankit-chaubey)
-* Telegram: [@ankify](https://t.me/ankify)
-* Email: [Write Me](mailto:m.ankitchaubey@gmail.com)
-
-> Independent developer focused on **Telegram internals**, **MTProto research**, and building **clean, minimal tooling** for real-world use.
-
----
-
-## 🔗 Source
-
-```
-https://github.com/ankit-chaubey/PackOwnerBot
-```
-
----
-
-## 📜 License
-
-This project is released under the **MIT License**.
-
-You are free to use, modify, and distribute this software with attribution.
-
-⭐ **If you found this tiny piece of information useful, please consider forking the repository and giving it a star.**
-
-Thank you for your support!
-
----
+Source: https://github.com/VasuLabs/PackOwnerBot

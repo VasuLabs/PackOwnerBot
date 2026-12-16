@@ -6,7 +6,7 @@ rust-version = "1.88"
 description = "Telegram bot that shows the creator ID and increment ID of a sticker pack"
 license = "MIT"
 authors = ["Ankit Chaubey <ankitchaubey.dev@gmail.com>"]
-repository = "https://github.com/ankit-chaubey/PackOwnerBot"
+repository = "https://github.com/VasuLabs/PackOwnerBot"
 readme = "README.md"
 publish = false
 

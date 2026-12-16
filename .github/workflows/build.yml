@@ -82,7 +82,7 @@ jobs:
         run: |
           name="packownerbot-${{ matrix.target }}"
           mkdir -p "dist/$name"
-          cp README.md LICENSE "dist/$name/"
+          cp README.md LICENSE .env.example "dist/$name/"
           if [[ "${{ matrix.target }}" == *windows* ]]; then
             cp "target/${{ matrix.target }}/release/packownerbot.exe" "dist/$name/"
             (cd dist && 7z a "$name.zip" "$name")
@@ -106,6 +106,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/download-artifact@v8
         with:
           path: dist
@@ -117,4 +119,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           (cd dist && sha256sum packownerbot-* > SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+          sed "s/@TAG@/$GITHUB_REF_NAME/g" .github/release-notes.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --notes-file notes.md --generate-notes

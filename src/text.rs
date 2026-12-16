@@ -4,7 +4,7 @@ pub const START: &str = "━━━ ◈ <b>Find Pack's Owner</b> ◈ ━━━\n\
 Send any <b>sticker</b> and I’ll tell you\n\
 who created that sticker pack.\n\n\
 🔗 <b>Source Code</b>:\n\
-https://github.com/ankit-chaubey/PackOwnerBot";
+https://github.com/VasuLabs/PackOwnerBot";
 
 pub const HINT: &str = "Send a <b>sticker</b> and I’ll tell you who created that sticker pack.";
 
@@ -54,6 +54,6 @@ mod tests {
         let (plain, _) = parse_html(START);
 
         assert!(plain.contains("tell you\nwho created"));
-        assert!(plain.ends_with("https://github.com/ankit-chaubey/PackOwnerBot"));
+        assert!(plain.ends_with("https://github.com/VasuLabs/PackOwnerBot"));
     }
 }
