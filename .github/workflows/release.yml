@@ -2,9 +2,7 @@ name: release
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -30,7 +28,6 @@ jobs:
   build:
     name: ${{ matrix.target }}
     needs: check
-    if: github.event_name != 'pull_request'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

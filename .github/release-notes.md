@@ -8,6 +8,7 @@ No Rust toolchain needed. Pick the archive for your system, extract it and start
 | Linux arm64 | `packownerbot-aarch64-unknown-linux-musl.tar.gz` |
 | Linux armv7 | `packownerbot-armv7-unknown-linux-musleabihf.tar.gz` |
 | Android arm64 (Termux) | `packownerbot-aarch64-linux-android.tar.gz` |
+| Android armv7 (Termux) | `packownerbot-armv7-linux-androideabi.tar.gz` |
 | macOS Intel | `packownerbot-x86_64-apple-darwin.tar.gz` |
 | macOS Apple silicon | `packownerbot-aarch64-apple-darwin.tar.gz` |
 | Windows x86_64 | `packownerbot-x86_64-pc-windows-msvc.zip` |
