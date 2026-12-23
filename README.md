@@ -1,136 +1,140 @@
-# PackOwnerBot
+<div align="center">
 
-A small Telegram bot that reads a sticker and shows who created its pack. It is written in Rust on [ferogram](https://github.com/ankit-chaubey/ferogram) 0.6.9 and talks to Telegram over MTProto.
+# 🧩 PackOwnerBot
 
-Live instance: [@PackOwnerBot](https://t.me/PackOwnerBot)
+**Send a sticker. Find who made the pack.**
 
-If the live instance does not reply, the host has switched it off on their side. That is expected and nothing is wrong with the project. You can run your own copy in a couple of minutes, as described below.
+[![Release](https://img.shields.io/github/v/release/VasuLabs/PackOwnerBot?color=7c5cff&logo=github&style=flat-square&labelColor=1f2430)](https://github.com/VasuLabs/PackOwnerBot/releases/latest)
+[![Rust](https://img.shields.io/badge/rust-1.88%2B-f74c00?logo=rust&style=flat-square&labelColor=1f2430)](https://www.rust-lang.org)
+[![License](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square&labelColor=1f2430)](LICENSE)
 
-## What it shows
 
-Each sticker set has a 64-bit ID that the Bot API does not expose. The bot splits it as follows:
+[Try the bot](https://t.me/PackOwnerBot) · [Download](https://github.com/VasuLabs/PackOwnerBot/releases/latest) · [Channel](https://t.me/VasuLabs)
 
-| Field | Bits |
+</div>
+
+## What it does
+
+Send the bot any sticker and it replies like this:
+
+```
+🧩 Sticker Pack Info
+
+👤 Creator ID: 93602376
+🆔 Increment set ID: 2
+👦 Name: AnKiT
+🌐 Username: @ankify
+```
+
+Sometimes Telegram won't share the username. When that happens, the bot gives you buttons to ask Rose or Yukkie.
+
+> [!NOTE]
+> The [live bot](https://t.me/PackOwnerBot) may sometimes be offline. That is expected. You can run your own below.
+
+## Run your own
+
+First, grab three things:
+
+| You need | Get it from |
 | --- | --- |
-| Creator ID | upper 32 |
-| Increment set ID | lower 24 |
+| `BOT_TOKEN` | [@BotFather](https://t.me/BotFather) |
+| `API_ID` and `API_HASH` | [my.telegram.org](https://my.telegram.org) |
 
-If bits 24 to 31 are not zero, the increment ID is reported as `Unavailable`.
+Then pick one of the two ways below.
 
-## Run your own bot
+### 🚀 Option 1: Download a release (recommended)
 
-You need three things: a bot token, an API ID and an API hash. Then download a ready-made binary and start it. No Rust toolchain is required.
+No Rust needed. Download the file for your device from the [latest release](https://github.com/VasuLabs/PackOwnerBot/releases/latest).
 
-### 1. Get your credentials
-
-- Create a bot with [@BotFather](https://t.me/BotFather) and copy the bot token.
-- Log in at [my.telegram.org](https://my.telegram.org), open API development tools and copy `API_ID` and `API_HASH`.
-
-### 2. Download the binary
-
-Open the [latest release](https://github.com/VasuLabs/PackOwnerBot/releases/latest) and download the archive that matches your system.
-
-| Platform | Archive |
+| Your device | Pick the file with |
 | --- | --- |
-| Linux x86_64 | `packownerbot-x86_64-unknown-linux-musl.tar.gz` |
-| Linux arm64 | `packownerbot-aarch64-unknown-linux-musl.tar.gz` |
-| Linux armv7 | `packownerbot-armv7-unknown-linux-musleabihf.tar.gz` |
-| Android arm64 (Termux) | `packownerbot-aarch64-linux-android.tar.gz` |
-| Android armv7 (Termux) | `packownerbot-armv7-linux-androideabi.tar.gz` |
-| macOS Intel | `packownerbot-x86_64-apple-darwin.tar.gz` |
-| macOS Apple silicon | `packownerbot-aarch64-apple-darwin.tar.gz` |
-| Windows x86_64 | `packownerbot-x86_64-pc-windows-msvc.zip` |
-| Windows arm64 | `packownerbot-aarch64-pc-windows-msvc.zip` |
+| Android (Termux), most phones | `aarch64-linux-android` |
+| Android (Termux), older phones | `armv7-linux-androideabi` |
+| Linux PC or VPS | `x86_64-unknown-linux-musl` |
+| Linux ARM64 | `aarch64-unknown-linux-musl` |
+| Raspberry Pi, 32-bit | `armv7-unknown-linux-musleabihf` |
+| Mac, Apple silicon | `aarch64-apple-darwin` |
+| Mac, Intel | `x86_64-apple-darwin` |
+| Windows | `x86_64-pc-windows-msvc` |
+| Windows on ARM | `aarch64-pc-windows-msvc` |
 
-Each release also has a `SHA256SUMS` file if you want to verify the download.
-
-### 3. Extract and run
-
-Linux, macOS and Termux:
+Extract it and add your details:
 
 ```bash
 tar -xzf packownerbot-*.tar.gz
 cd packownerbot-*/
+cp .env.example .env
+nano .env
+```
 
-export API_ID=12345 API_HASH=your_hash BOT_TOKEN=123:token
+Start the bot:
+
+```bash
+set -a; . ./.env; set +a
 ./packownerbot
 ```
 
-If the system refuses to start the file, mark it executable with `chmod +x packownerbot`. On macOS, a downloaded binary may be quarantined; clear it with `xattr -d com.apple.quarantine packownerbot`.
+If the file won't start, run `chmod +x packownerbot`. On macOS, if it is blocked, run `xattr -d com.apple.quarantine packownerbot`.
 
-Windows (PowerShell):
+<details>
+<summary>On Windows</summary>
+
+Unzip the file, open PowerShell in that folder and run:
 
 ```powershell
-Expand-Archive packownerbot-*.zip .
-cd packownerbot-*
-
 $env:API_ID = "12345"
 $env:API_HASH = "your_hash"
 $env:BOT_TOKEN = "123:token"
 .\packownerbot.exe
 ```
 
-When the bot is running, open your bot in Telegram and send it any sticker.
+</details>
 
-### Using a .env file
+### 🛠 Option 2: Build from source
 
-The bot reads plain environment variables and does not load `.env` by itself. The archive includes `.env.example`; copy it to `.env`, fill it in and load it before starting:
-
-```bash
-cp .env.example .env
-set -a; . ./.env; set +a
-./packownerbot
-```
-
-### Keeping it running
-
-On a server, run it under `systemd`, `tmux` or `screen` so it survives a closed terminal. In Termux, `tmux` plus `termux-wake-lock` keeps it alive in the background.
-
-## Configuration
-
-| Variable | Required | Default |
-| --- | --- | --- |
-| `API_ID` | yes | |
-| `API_HASH` | yes | |
-| `BOT_TOKEN` | yes | |
-| `SESSION_PATH` | no | `packownerbot.session` |
-| `RUST_LOG` | no | `packownerbot=info,ferogram=warn` |
-
-The session file holds the login, so keep it private. Delete it if you switch to a different bot token.
-
-## Build from source
-
-Only needed if you want to change the code. Requires Rust 1.88 or newer.
+Use this if you want to change the code. You need Rust 1.88 or newer.
 
 ```bash
 git clone https://github.com/VasuLabs/PackOwnerBot
 cd PackOwnerBot
-cargo build --release
+cp .env.example .env
+nano .env
 ```
 
-The binary is written to `target/release/packownerbot`. Set your credentials and run it:
+Build and start:
 
 ```bash
-export API_ID=12345 API_HASH=your_hash BOT_TOKEN=123:token
-./target/release/packownerbot
+set -a; . ./.env; set +a
+cargo run --release
 ```
 
-Or build and run in one step:
+That's it. Open your bot and send a sticker.
 
-```bash
-API_ID=12345 API_HASH=your_hash BOT_TOKEN=123:token cargo run --release
-```
+## Good to know
 
-On Windows (PowerShell), set `$env:API_ID`, `$env:API_HASH` and `$env:BOT_TOKEN` first, then run `.\target\release\packownerbot.exe`.
+- **Keep it running:** use `tmux`, and on Termux also run `termux-wake-lock`.
+- **Stay safe:** never share your `.env` or `.session` file.
+- **New bot token:** delete `packownerbot.session` first.
+
+<details>
+<summary>Extra settings and details</summary>
+
+| Variable | Default |
+| --- | --- |
+| `SESSION_PATH` | `packownerbot.session` |
+| `RUST_LOG` | `packownerbot=info,ferogram=warn` |
+
+Every sticker pack has a 64-bit ID. The upper 32 bits are the creator ID and the lower 24 bits are the increment ID. If bits 24 to 31 are not zero, the increment ID shows as `Unavailable`.
+</details>
 
 ## Python alternatives
 
-Telethon and Pyrogram versions of the same bot live in [`alternative/`](alternative). They are handy if you would rather run Python than a binary.
+Telethon and Pyrogram versions of the bot are in [`alternative/`](alternative), if you would rather run Python. They cover the basic ID lookup.
 
 ## Support
 
-Stuck setting it up or have a question? Message [@ankify](https://t.me/ankify) on Telegram. You can also open an issue on [GitHub](https://github.com/VasuLabs/PackOwnerBot/issues).
+Have a question? Message [@ankify](https://t.me/ankify) on Telegram or open an [issue](https://github.com/VasuLabs/PackOwnerBot/issues).
 
 ## License
 
-MIT
+[MIT](LICENSE)
