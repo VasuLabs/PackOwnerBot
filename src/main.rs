@@ -1,5 +1,7 @@
 mod bot;
 mod config;
+mod handle;
+mod profile;
 mod pack;
 mod request;
 mod shutdown;

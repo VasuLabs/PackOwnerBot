@@ -3,15 +3,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
-use ferogram::update::{IncomingMessage, Update};
-use ferogram::{Client, InputMessage, tl};
+use ferogram::update::Update;
+use ferogram::Client;
 use tokio::task::{JoinError, JoinSet};
 use tokio::time::timeout;
 
 use crate::config::Config;
-use crate::pack::PackId;
-use crate::request::Request;
-use crate::{shutdown, text};
+use crate::handle::handle;
+use crate::shutdown;
 
 const MAX_IN_FLIGHT: usize = 64;
 const DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
@@ -90,41 +89,5 @@ async fn serve(client: &Client, username: Option<Arc<str>>) -> Result<()> {
 fn report_panic(finished: Result<(), JoinError>) {
     if let Err(error) = finished {
         tracing::error!(%error, "message handler failed");
-    }
-}
-
-async fn handle(client: Client, message: IncomingMessage, username: Option<Arc<str>>) {
-    let reply = match Request::from_message(&message, username.as_deref()) {
-        Request::Welcome => text::START.to_owned(),
-        Request::Hint => text::HINT.to_owned(),
-        Request::Sticker(set) => match fetch_pack(&client, set).await {
-            Ok(pack) => text::pack_info(pack),
-            Err(error) => {
-                tracing::warn!(error = %format!("{error:#}"), "sticker pack lookup failed");
-                text::LOOKUP_FAILED.to_owned()
-            }
-        },
-        Request::Ignore => return,
-    };
-
-    if let Err(error) = message.reply(InputMessage::html(reply)).await {
-        tracing::warn!(%error, "failed to send a reply");
-    }
-}
-
-async fn fetch_pack(client: &Client, stickerset: tl::enums::InputStickerSet) -> Result<PackId> {
-    let request = tl::functions::messages::GetStickerSet {
-        stickerset,
-        hash: 0,
-    };
-
-    match client.invoke(&request).await? {
-        tl::enums::messages::StickerSet::StickerSet(response) => {
-            let tl::enums::StickerSet::StickerSet(set) = response.set;
-            Ok(PackId::from_raw(set.id))
-        }
-        tl::enums::messages::StickerSet::NotModified => {
-            bail!("Telegram returned no sticker set")
-        }
     }
 }
