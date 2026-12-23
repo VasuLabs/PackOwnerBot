@@ -1,8 +1,8 @@
 mod bot;
 mod config;
 mod handle;
-mod profile;
 mod pack;
+mod profile;
 mod request;
 mod shutdown;
 mod text;

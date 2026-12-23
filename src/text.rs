@@ -1,3 +1,5 @@
+use std::fmt::Write as _;
+
 use crate::pack::PackId;
 use crate::profile::Profile;
 
@@ -30,10 +32,14 @@ pub fn pack_info(pack: PackId, profile: &Profile) -> String {
         ("🌐 <b>Username:</b>", &profile.username),
     ] {
         if let Some(value) = value {
-            info.push_str(&format!("\n{label} {}", escape(value)));
+            let _ = write!(info, "\n{label} {}", escape(value));
         }
     }
-    format!("{info}\n\n{ASK}")
+    if profile.username.is_none() {
+        info.push_str("\n\n");
+        info.push_str(ASK);
+    }
+    info
 }
 
 fn escape(value: &str) -> String {
@@ -64,6 +70,19 @@ mod tests {
                 .iter()
                 .any(|e| matches!(e, ferogram::tl::enums::MessageEntity::Blockquote(_)))
         );
+    }
+
+    #[test]
+    fn hides_the_prompt_when_username_is_known() {
+        let profile = Profile {
+            name: Some("AnKiT".to_owned()),
+            username: Some("@ankify".to_owned()),
+        };
+
+        let info = pack_info(PackId::from_raw(1 << 32), &profile);
+
+        assert!(info.ends_with("@ankify"));
+        assert!(!info.contains("blockquote"));
     }
 
     #[test]

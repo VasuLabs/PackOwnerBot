@@ -14,7 +14,10 @@ pub async fn fetch(client: &Client, id: u64) -> Profile {
         .get_users_by_id(&[id])
         .await
         .inspect_err(|error| tracing::debug!(%error, "creator profile unavailable"));
-    let Some(user) = users.ok().and_then(|users| users.into_iter().flatten().next()) else {
+    let Some(user) = users
+        .ok()
+        .and_then(|users| users.into_iter().flatten().next())
+    else {
         return Profile::default();
     };
     let tl::enums::User::User(user) = user.raw else {

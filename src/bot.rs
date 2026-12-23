@@ -3,8 +3,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
-use ferogram::update::Update;
 use ferogram::Client;
+use ferogram::update::Update;
 use tokio::task::{JoinError, JoinSet};
 use tokio::time::timeout;
 

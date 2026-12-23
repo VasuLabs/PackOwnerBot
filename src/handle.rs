@@ -8,6 +8,9 @@ use crate::pack::PackId;
 use crate::request::Request;
 use crate::{profile, text};
 
+const CHANNEL: &str = "https://t.me/VasuLabs";
+const REPO: &str = "https://github.com/VasuLabs/PackOwnerBot";
+
 pub async fn handle(client: Client, message: IncomingMessage, username: Option<Arc<str>>) {
     let reply = match Request::from_message(&message, username.as_deref()) {
         Request::Welcome => InputMessage::html(text::START),
@@ -16,7 +19,8 @@ pub async fn handle(client: Client, message: IncomingMessage, username: Option<A
             Ok(pack) => {
                 let id = pack.creator_id();
                 let profile = profile::fetch(&client, id).await;
-                InputMessage::html(text::pack_info(pack, &profile)).reply_markup(buttons(id))
+                InputMessage::html(text::pack_info(pack, &profile))
+                    .reply_markup(buttons(id, profile.username.is_some()))
             }
             Err(error) => {
                 tracing::warn!(error = %format!("{error:#}"), "sticker pack lookup failed");
@@ -31,12 +35,21 @@ pub async fn handle(client: Client, message: IncomingMessage, username: Option<A
     }
 }
 
-fn buttons(id: u64) -> tl::enums::ReplyMarkup {
-    let button = |label: &str, bot: &str| {
+fn buttons(id: u64, resolved: bool) -> tl::enums::ReplyMarkup {
+    let source = Button::url("Source Code", REPO);
+    if resolved {
+        let channel = Button::url("Channel", CHANNEL);
+        return InlineKeyboard::new().row([channel, source]).into_markup();
+    }
+    let ask = |label: &str, bot: &str| {
         Button::url(label, format!("https://t.me/{bot}?text=%2Finfo%20{id}"))
     };
     InlineKeyboard::new()
-        .row([button("Ask Rose", "MissRose_bot"), button("Ask Yukkie", "YukkieBot")])
+        .row([
+            ask("Ask Rose", "MissRose_bot"),
+            ask("Ask Yukkie", "YukkieBot"),
+        ])
+        .row([source])
         .into_markup()
 }
 
