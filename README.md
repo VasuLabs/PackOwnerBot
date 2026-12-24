@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🧩 PackOwnerBot
+<img src="assets/packownerbot.png" width="140" alt="PackOwnerBot">
+
+# PackOwnerBot
 
 **Send a sticker. Find who made the pack.**
 
